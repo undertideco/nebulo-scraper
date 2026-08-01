@@ -6,7 +6,7 @@ import (
 	"github.com/undertideco/nebulo-scraper/internal/httpclient"
 )
 
-const malaysiaURL = "https://eqms.doe.gov.my/api3/publicmapproxy/PUBLIC_DISPLAY/CAQM_MCAQM_Current_Reading/MapServer/0/query?f=json&outFields=*&returnGeometry=false&spatialRel=esriSpatialRelIntersects&where=1%3D1"
+const malaysiaURL = "https://eqms.doe.gov.my/api3/publicportalapims/mapcaqm"
 
 func scrapeMalaysia(ctx context.Context, r *Runner) ([]City, error) {
 	var resp malaysiaResponse
@@ -14,21 +14,20 @@ func scrapeMalaysia(ctx context.Context, r *Runner) ([]City, error) {
 		return nil, err
 	}
 
-	cities := make([]City, 0, len(resp.Features))
-	for _, feature := range resp.Features {
-		attrs := feature.Attributes
+	cities := make([]City, 0, len(resp.Data))
+	for _, station := range resp.Data {
 		data := 0
-		if attrs.API != nil {
-			data = roundFloat(*attrs.API)
+		if station.API != nil {
+			data = roundFloat(*station.API)
 		}
 
 		cities = append(cities, City{
-			Name:   attrs.StationLocation,
+			Name:   station.StationLocation,
 			Region: "Malaysia",
 			Data:   data,
 			Location: Location{
-				Lat: attrs.Latitude,
-				Lng: attrs.Longitude,
+				Lat: station.Latitude,
+				Lng: station.Longitude,
 			},
 		})
 	}
@@ -37,12 +36,10 @@ func scrapeMalaysia(ctx context.Context, r *Runner) ([]City, error) {
 }
 
 type malaysiaResponse struct {
-	Features []struct {
-		Attributes struct {
-			API             *float64 `json:"API"`
-			StationLocation string   `json:"STATION_LOCATION"`
-			Longitude       float64  `json:"LONGITUDE"`
-			Latitude        float64  `json:"LATITUDE"`
-		} `json:"attributes"`
-	} `json:"features"`
+	Data []struct {
+		API             *float64 `json:"API"`
+		StationLocation string   `json:"STATION_LOCATION"`
+		Longitude       float64  `json:"LONGITUDE"`
+		Latitude        float64  `json:"LATITUDE"`
+	} `json:"data"`
 }

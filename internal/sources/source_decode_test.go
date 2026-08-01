@@ -28,11 +28,11 @@ func TestMacauResponseIgnoresTopLevelMetadata(t *testing.T) {
 	}
 }
 
-func TestMalaysiaResponseAcceptsFloatAndNullAPI(t *testing.T) {
+func TestMalaysiaResponseAcceptsDirectStationFieldsAndNullAPI(t *testing.T) {
 	payload := []byte(`{
-		"features": [
-			{"attributes": {"API": 46.0, "STATION_LOCATION": "A", "LONGITUDE": 100.1, "LATITUDE": 3.1}},
-			{"attributes": {"API": null, "STATION_LOCATION": "B", "LONGITUDE": 100.2, "LATITUDE": 3.2}}
+		"data": [
+			{"ID": 1, "API": 46.0, "STATION_LOCATION": "A", "LONGITUDE": 100.1, "LATITUDE": 3.1},
+			{"ID": 2, "API": null, "STATION_LOCATION": "B", "LONGITUDE": 100.2, "LATITUDE": 3.2}
 		]
 	}`)
 
@@ -40,13 +40,16 @@ func TestMalaysiaResponseAcceptsFloatAndNullAPI(t *testing.T) {
 	if err := json.Unmarshal(payload, &resp); err != nil {
 		t.Fatalf("json.Unmarshal() error = %v", err)
 	}
-	if len(resp.Features) != 2 {
-		t.Fatalf("len(resp.Features) = %d, want 2", len(resp.Features))
+	if len(resp.Data) != 2 {
+		t.Fatalf("len(resp.Data) = %d, want 2", len(resp.Data))
 	}
-	if resp.Features[0].Attributes.API == nil || roundFloat(*resp.Features[0].Attributes.API) != 46 {
-		t.Fatalf("first API = %#v, want 46.0", resp.Features[0].Attributes.API)
+	if resp.Data[0].API == nil || roundFloat(*resp.Data[0].API) != 46 {
+		t.Fatalf("first API = %#v, want 46.0", resp.Data[0].API)
 	}
-	if resp.Features[1].Attributes.API != nil {
-		t.Fatalf("second API = %#v, want nil", *resp.Features[1].Attributes.API)
+	if resp.Data[0].StationLocation != "A" || resp.Data[0].Latitude != 3.1 || resp.Data[0].Longitude != 100.1 {
+		t.Fatalf("first station = %#v, want direct station fields", resp.Data[0])
+	}
+	if resp.Data[1].API != nil {
+		t.Fatalf("second API = %#v, want nil", *resp.Data[1].API)
 	}
 }
