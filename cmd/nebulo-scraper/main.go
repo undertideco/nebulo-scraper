@@ -37,6 +37,7 @@ func main() {
 	var sourceNames stringList
 	var strict bool
 	var listSources bool
+	var stubGeocoder bool
 
 	flag.StringVar(&outputDir, "output", "output", "directory to write JSON output into")
 	flag.StringVar(&envPath, "env", ".env", "path to an env file to load before scraping")
@@ -44,6 +45,7 @@ func main() {
 	flag.Var(&sourceNames, "source", "source name to scrape; can be repeated or comma-separated")
 	flag.BoolVar(&strict, "strict", false, "exit non-zero if any selected source fails")
 	flag.BoolVar(&listSources, "list-sources", false, "print available sources and exit")
+	flag.BoolVar(&stubGeocoder, "stub-geocoder", false, "use synthetic geocoding results instead of Google")
 	flag.Parse()
 
 	if listSources {
@@ -70,16 +72,24 @@ func main() {
 		logger.Fatalf("load configuration: %v", err)
 	}
 
-	geocodeCache := scraper.GeocodeCache(scraper.NewMemoryGeocodeCache())
-	if geocodeCachePath != "" {
-		geocodeCache, err = scraper.NewJSONFileGeocodeCache(geocodeCachePath)
-		if err != nil {
-			logger.Fatalf("create geocode cache: %v", err)
+	var geocoder scraper.Geocoder
+	var geocodeCache scraper.GeocodeCache
+	if stubGeocoder {
+		geocoder = stubbedGeocoder{}
+		logger.Printf("Using stub geocoder; all geocoded locations are synthetic")
+	} else {
+		geocodeCache = scraper.NewMemoryGeocodeCache()
+		if geocodeCachePath != "" {
+			geocodeCache, err = scraper.NewJSONFileGeocodeCache(geocodeCachePath)
+			if err != nil {
+				logger.Fatalf("create geocode cache: %v", err)
+			}
 		}
 	}
 
 	runner := scraper.New(scraper.Options{
 		Configuration: config,
+		Geocoder:      geocoder,
 		GeocodeCache:  geocodeCache,
 		Logger:        logger,
 	})

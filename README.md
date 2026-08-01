@@ -26,7 +26,9 @@ Run one scraper:
 go run ./cmd/nebulo-scraper -source singapore
 ```
 
-The CLI writes JSON files into `output/` by default. Use `-output <dir>` to choose a different destination. Google geocoding results are cached in a temp JSON file by default; use `-geocode-cache <path>` to choose a different cache file, or `-geocode-cache ""` for an in-memory cache.
+The CLI writes JSON files into `output/` by default. Use `-output <dir>` to choose a different destination. Google geocoding results are cached in a temp JSON file by default; use `-geocode-cache <path>` to choose a different cache file, or `-geocode-cache ""` for an in-memory cache. Use `-stub-geocoder` to run scrapers without calling Google; it returns synthetic geocoding values, so the resulting locations are not suitable for production.
+
+Test CI runs the live source scrapers with `-stub-geocoder`, so it still checks source APIs without requiring the Google geocoding API key. Its uploaded output contains synthetic geocoding values.
 
 ## Package Usage
 
