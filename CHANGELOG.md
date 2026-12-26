@@ -2,6 +2,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v1.1.0](https://github.com/undertideco/nebulo-scraper/compare/023d9604f18fe2fa2082934d69ba7c780f6af471..v1.1.0) - 2026-08-01
+#### Bug Fixes
+- stub geocoder in test CI - ([02748ea](https://github.com/undertideco/nebulo-scraper/commit/02748ea178c43cb0102e624c30e08c333b5fe693)) - Duncan Leo, OpenAI Codex
+- support updated Malaysia API response - ([023d960](https://github.com/undertideco/nebulo-scraper/commit/023d9604f18fe2fa2082934d69ba7c780f6af471)) - Duncan Leo, OpenAI Codex
+
+- - -
+
 ## [v1.0.0](https://github.com/undertideco/nebulo-scraper/compare/13b007ac5ab95255a975f08a8c338b6e405865c7..v1.0.0) - 2026-07-05
 #### Features
 - port scraper to Go - ([3c93aac](https://github.com/undertideco/nebulo-scraper/commit/3c93aac4ccd08e3cb3702b8cf20e33f69de2c905)) - Duncan Leo
